@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="package" method="upgrade">
+    <name>CMSManager Connector</name>
+    <packagename>cmsmanager</packagename>
+    <version>1.0.0</version>
+    <description>Installs the CMSManager administration component and the webservices plugin.</description>
+    <blockChildUninstall>true</blockChildUninstall>
+    <files>
+        <file type="component" id="com_cmsmanager">com_cmsmanager.zip</file>
+        <file type="plugin" id="cmsmanager" group="webservices">plg_webservices_cmsmanager.zip</file>
+    </files>
+</extension>

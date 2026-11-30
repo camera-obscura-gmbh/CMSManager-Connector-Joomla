@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="webservices" method="upgrade">
+    <name>Web Services - CMSManager Connector</name>
+    <version>1.0.0</version>
+    <description>Registers the CMSManager read-only status route.</description>
+    <namespace path="src">Cmsmanager\Plugin\Webservices\Cmsmanager</namespace>
+    <files>
+        <folder plugin="cmsmanager">services</folder>
+        <folder>src</folder>
+    </files>
+</extension>

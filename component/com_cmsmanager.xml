@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" method="upgrade">
+    <name>CMSManager Connector</name>
+    <element>com_cmsmanager</element>
+    <version>1.0.0</version>
+    <description>Read-only CMS inventory for CMSManager.</description>
+    <namespace path="src">Cmsmanager\Component\Cmsmanager</namespace>
+    <install><sql>
+        <file driver="mysql" charset="utf8">sql/install.mysql.sql</file>
+        <file driver="postgresql" charset="utf8">sql/install.postgresql.sql</file>
+    </sql></install>
+    <uninstall><sql>
+        <file driver="mysql" charset="utf8">sql/uninstall.mysql.sql</file>
+        <file driver="postgresql" charset="utf8">sql/uninstall.postgresql.sql</file>
+    </sql></uninstall>
+    <administration>
+        <menu>CMSManager Connector</menu>
+        <files folder="admin">
+            <filename>access.xml</filename>
+            <filename>connector-v1.php</filename>
+            <folder>services</folder>
+            <folder>src</folder>
+            <folder>sql</folder>
+        </files>
+    </administration>
+</extension>
