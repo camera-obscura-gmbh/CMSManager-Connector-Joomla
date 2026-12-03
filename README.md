@@ -1,6 +1,6 @@
 # Joomla-Connector
 
-Ziel sind gepflegte Joomla-6.2-Installationen mit PHP 8.3 bis 8.5 sowie Joomla 5.4 als Übergang. Verwende die von CI gepackte Datei `cmsmanager-joomla-1.0.0.zip`.
+Der Connector ist für Joomla 6.2 und 5.4 vorgesehen. Die geprüften Joomla-Versionen stehen in der [CI-Matrix](../../.github/workflows/ci.yml). Verwende `cmsmanager-joomla-1.0.0.zip` aus dem [Connector-Artefakt](../../docs/releases.md#app-release).
 
 1. Öffne **System → Installieren → Erweiterungen** und installiere das ZIP als Paket.
 2. Aktiviere unter **System → Verwalten → Plugins** das Plugin **Web Services - CMSManager Connector**, falls es nach der Installation deaktiviert ist.
@@ -8,3 +8,7 @@ Ziel sind gepflegte Joomla-6.2-Installationen mit PHP 8.3 bis 8.5 sowie Joomla 5
 4. Trage den HTTPS-Endpunkt und das Token beim Anlegen oder unter **Einstellungen bearbeiten** in CMSManager ein. Speichere und klicke auf der Website-Detailseite **Jetzt abfragen**.
 
 Joomla muss HTTPS erkennen. Der Webserver muss den `Authorization`-Header an PHP weitergeben. Die native Webservices-Route prüft für diesen Endpunkt das eigene Bearer-Token. Joomla-Konten werden nur zur Administration des Connectors verwendet. Die Abfrage liest Joomla-Tabellen für installierte Erweiterungen und zwischengespeicherte Update-Angebote.
+
+Wenn Joomla für einen Eintrag kein Update-Angebot gespeichert hat, zeigt CMSManager den Update-Stand als unbekannt an. Aktualisiere bei Bedarf die Update-Daten in Joomlas eigener Update-Verwaltung und frage die Website danach in CMSManager erneut ab.
+
+Die Joomla-Komponente speichert Aktivierungsstatus, Token-Hash und letzten erfolgreichen Zugriff in der Tabelle `#__cmsmanager_connector`. Mit **Token ersetzen** oder **Token widerrufen** im Komponentenmenü kannst du den Zugang erneuern oder sperren. Nach dem Ersetzen trägst du das neue Token in CMSManager ein.
