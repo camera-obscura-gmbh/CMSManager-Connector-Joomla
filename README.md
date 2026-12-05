@@ -1,6 +1,6 @@
 # Joomla-Connector
 
-Der Connector ist für Joomla 6.2 und 5.4 vorgesehen. Die geprüften Joomla-Versionen stehen in der [CI-Matrix](../../.github/workflows/ci.yml). Verwende `cmsmanager-joomla-1.0.0.zip` aus dem [Connector-Artefakt](../../docs/releases.md#app-release).
+Der Connector ist für Joomla 6.2 und 5.4 vorgesehen. Die geprüften Joomla-Versionen stehen in der [CI-Matrix](../../.github/workflows/ci.yml). Verwende `cmsmanager-joomla-1.0.1.zip` aus den Downloads des [Connector-Releases](https://github.com/camera-obscura-gmbh/CMSManager-Connector-Joomla/releases).
 
 1. Öffne **System → Installieren → Erweiterungen** und installiere das ZIP als Paket.
 2. Aktiviere unter **System → Verwalten → Plugins** das Plugin **Web Services - CMSManager Connector**, falls es nach der Installation deaktiviert ist.
