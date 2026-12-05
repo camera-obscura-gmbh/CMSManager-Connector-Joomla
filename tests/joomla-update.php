@@ -7,6 +7,9 @@ use Joomla\Console\Application;
 
 define('_JEXEC', 1);
 define('JPATH_BASE', getcwd());
+$_SERVER['HTTP_HOST'] = '127.0.0.1:8099';
+$_SERVER['REQUEST_URI'] = '/administrator/index.php';
+$_SERVER['SCRIPT_NAME'] = '/administrator/index.php';
 require JPATH_BASE . '/includes/defines.php';
 require JPATH_BASE . '/includes/framework.php';
 
