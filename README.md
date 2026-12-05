@@ -1,6 +1,6 @@
 # Joomla-Connector
 
-Der Connector ist für Joomla 6.2 und 5.4 vorgesehen. Die geprüften Joomla-Versionen stehen in der [CI-Matrix](../../.github/workflows/ci.yml). Verwende `cmsmanager-joomla-1.0.1.zip` aus den Downloads des [Connector-Releases](https://github.com/camera-obscura-gmbh/CMSManager-Connector-Joomla/releases).
+Der Connector unterstützt Joomla 5.4 mit PHP ab 8.1 sowie Joomla 6.2 mit PHP ab 8.3. Lade die ZIP-Datei aus den [Connector-Releases](https://github.com/camera-obscura-gmbh/CMSManager-Connector-Joomla/releases).
 
 1. Öffne **System → Installieren → Erweiterungen** und installiere das ZIP als Paket.
 2. Aktiviere unter **System → Verwalten → Plugins** das Plugin **Web Services - CMSManager Connector**, falls es nach der Installation deaktiviert ist.
@@ -12,3 +12,11 @@ Joomla muss HTTPS erkennen. Der Webserver muss den `Authorization`-Header an PHP
 Wenn Joomla für einen Eintrag kein Update-Angebot gespeichert hat, zeigt CMSManager den Update-Stand als unbekannt an. Aktualisiere bei Bedarf die Update-Daten in Joomlas eigener Update-Verwaltung und frage die Website danach in CMSManager erneut ab.
 
 Die Joomla-Komponente speichert Aktivierungsstatus, Token-Hash und letzten erfolgreichen Zugriff in der Tabelle `#__cmsmanager_connector`. Mit **Token ersetzen** oder **Token widerrufen** im Komponentenmenü kannst du den Zugang erneuern oder sperren. Nach dem Ersetzen trägst du das neue Token in CMSManager ein.
+
+## Updates
+
+Installiere Version 1.1.0 zunächst über die reguläre ZIP-Installation des CMS. Weitere Versionen erscheinen in der normalen Erweiterungsverwaltung. Bei regulären Updates bleiben die gespeicherten Einstellungen und das Token erhalten.
+
+Die Update-Dateien stammen aus dem öffentlichen GitHub-Repository dieses Connectors. Sie werden ohne CMSManager-Token abgerufen. Bei vorübergehenden Fehlern kannst du die Update-Prüfung später erneut starten.
+
+[Build und Veröffentlichung](docs/release.md) · [Connector-API v1](api/README.md) · [Lizenz GPL-2.0-or-later](LICENSE)

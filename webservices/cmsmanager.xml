@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <extension type="plugin" group="webservices" method="upgrade">
     <name>Web Services - CMSManager Connector</name>
-    <version>1.0.1</version>
+    <version>1.1.0</version>
     <author>camera obscura</author>
     <authorUrl>https://camera-obscura.agency</authorUrl>
     <description>Registers the CMSManager read-only status route.</description>

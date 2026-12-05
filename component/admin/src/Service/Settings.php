@@ -11,7 +11,7 @@ require_once JPATH_ADMINISTRATOR . '/components/com_cmsmanager/connector-v1.php'
 
 final class Settings
 {
-    public const VERSION = '1.0.1';
+    public const VERSION = '1.1.0';
     public const ROUTE = 'v1/cmsmanager/status';
 
     public static function read(): array

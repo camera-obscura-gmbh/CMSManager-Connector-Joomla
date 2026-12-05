@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cms=$1
+version=$2
+output=$3
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+sandbox=$(mktemp -d "${TMPDIR:-/tmp}/cmsmanager-site.XXXXXX")
+server_pid=''
+cleanup() {
+  if [[ -n "$server_pid" ]]; then kill "$server_pid" 2>/dev/null || true; fi
+  rm -rf "$sandbox"
+}
+trap cleanup EXIT
+token=$(php -r 'echo rtrim(strtr(base64_encode(random_bytes(32)), "+/", "-_"), "=");')
+admin_password=$(php -r 'echo bin2hex(random_bytes(16)) . "aZ9!";')
+  curl -fsSL --retry 2 "https://github.com/joomla/joomla-cms/releases/download/$version/Joomla_${version}-Stable-Full_Package.zip" -o "$sandbox/cms.zip"
+  mkdir "$sandbox/joomla"
+  cd "$sandbox/joomla"
+  unzip -q "$sandbox/cms.zip"
+  php installation/joomla.php install --no-interaction \
+    --site-name='CMSManager fixture' --admin-user='Test Admin' --admin-username=sandbox \
+    --admin-password="$admin_password" --admin-email=sandbox@example.test \
+    --db-type=mysqli --db-host="127.0.0.1:$CMS_DB_PORT" --db-user=cmsmanager --db-pass="$CMS_DB_PASSWORD" \
+    --db-name=cmsmanager --db-prefix=cms_
+  if [[ -d installation ]]; then mv installation "$sandbox/finished-installation"; fi
+  php cli/joomla.php extension:install --no-interaction --path="$(printf '%s' "$output"/cmsmanager-joomla-*.zip)"
+  php "$root/tests/joomla-setup.php" "$token"
+  route='/api/index.php/v1/cmsmanager/status'
+  mkdir "$sandbox/update"
+  cp "$output"/cmsmanager-joomla-*.zip "$sandbox/update/"
+  sed 's@https://github.com/camera-obscura-gmbh/CMSManager-Connector-Joomla/releases/download/v[^/]*/@http://127.0.0.1:8099/__cmsmanager/@g' "$output/updates.xml" > "$sandbox/update/updates.xml"
+  export CMSMANAGER_UPDATE_FIXTURE="$sandbox/update"
+php -S 127.0.0.1:8099 "$root/tests/serve.php" > "$sandbox/server.log" 2>&1 &
+server_pid=$!
+url="http://127.0.0.1:8099$route"
+for attempt in {1..15}; do
+  if curl -sS -H 'Accept: application/json' -o "$sandbox/failure.json" -w '%{http_code}' "$url" > "$sandbox/code" 2>/dev/null; then
+    break
+  fi
+  sleep 1
+done
+if [[ $(cat "$sandbox/code") != 401 ]]; then
+  cat "$sandbox/server.log"
+  cat "$sandbox/failure.json"
+  if [[ "$cms" == joomla ]]; then
+    curl -sS -H 'Accept: application/vnd.api+json' "$url"
+  fi
+  exit 1
+fi
+jq -e '.code == "invalid_token" and (has("system") | not)' "$sandbox/failure.json" >/dev/null
+
+good=$(curl -sS -H 'Accept: application/json' -H "Authorization: Bearer $token" \
+  -D "$sandbox/headers" -o "$sandbox/status.json" -w '%{http_code}' "$url")
+if [[ "$good" != 200 ]]; then
+  cat "$sandbox/server.log"
+  cat "$sandbox/status.json"
+  exit 1
+fi
+code=$(curl -sS -X POST -H "Authorization: Bearer $token" -o "$sandbox/rejected.json" -w '%{http_code}' "$url")
+[[ "$code" == 401 || "$code" == 403 || "$code" == 404 || "$code" == 405 ]]
+if grep -q '"api_version"' "$sandbox/rejected.json"; then
+  exit 1
+fi
+grep -qi '^Cache-Control: .*no-store' "$sandbox/headers"
+jq -e --arg cms "$cms" --arg version "$version" \
+  '.api_version == "1" and .cms.type == $cms and .cms.version == $version and
+   (.system.php_version | length > 0) and (.extensions | length > 0)' "$sandbox/status.json" >/dev/null
+"$SCHEMA_PYTHON" "$root/tests/validate-status.py" "$sandbox/status.json"
+release_version=$(sed -n 's/.*<version>\([^<]*\)<\/version>.*/\1/p' "$output/updates.xml" | head -n 1)
+php "$root/tests/joomla-update.php" "$release_version"
+curl -fsS -H 'Accept: application/json' -H "Authorization: Bearer $token" "$url" > "$sandbox/status.json"
+jq -e --arg version "$release_version" '.connector_version == $version and .api_version == "1"' "$sandbox/status.json" >/dev/null
+"$SCHEMA_PYTHON" "$root/tests/validate-status.py" "$sandbox/status.json"
