@@ -23,6 +23,7 @@ foreach (['session', 'JSession', \Joomla\CMS\Session\Session::class, \Joomla\Ses
 }
 $app = $container->get(Application::class);
 Factory::$application = $app;
+$app->createExtensionNamespaceMap();
 $pdo = new PDO('mysql:host=127.0.0.1;port=' . getenv('CMS_DB_PORT') . ';dbname=cmsmanager;charset=utf8mb4', 'cmsmanager', getenv('CMS_DB_PASSWORD'));
 $expected = 'https://github.com/camera-obscura-gmbh/CMSManager-Connector-Joomla/releases/latest/download/updates.xml';
 $site = $pdo->query("SELECT e.extension_id, s.update_site_id, s.location
