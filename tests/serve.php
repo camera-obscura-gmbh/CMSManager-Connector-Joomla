@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// The fixture server listens on loopback and simulates the hosting web server's HTTPS flag.
+// The loopback server simulates HTTPS for the Connector API. Joomla admin sessions use HTTP in the fixture.
 if (str_starts_with($_SERVER['REQUEST_URI'], '/__cmsmanager/')) {
     if (isset($_SERVER['HTTP_AUTHORIZATION']) || isset($_SERVER['HTTP_COOKIE']) || isset($_SERVER['HTTP_REFERER'])
         || str_contains($_SERVER['HTTP_USER_AGENT'] ?? '', '127.0.0.1')) {
@@ -22,6 +22,12 @@ if (str_starts_with($_SERVER['REQUEST_URI'], '/__cmsmanager/')) {
         }
     }
     http_response_code(404);
+    return;
+}
+
+if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/administrator/index.php') {
+    $_SERVER['SCRIPT_NAME'] = $_SERVER['PHP_SELF'] = '/administrator/index.php';
+    require 'administrator/index.php';
     return;
 }
 

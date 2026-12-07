@@ -8,8 +8,6 @@ use Joomla\CMS\Dispatcher\ComponentDispatcher;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Session\Session;
 use Joomla\CMS\Uri\Uri;
-use function CMSManager\ConnectorV1\newToken;
-use function CMSManager\ConnectorV1\tokenHash;
 use function CMSManager\ConnectorV1\utc;
 
 defined('_JEXEC') || exit;
@@ -32,8 +30,7 @@ final class Dispatcher extends ComponentDispatcher
             $action = $this->app->getInput()->post->getCmd('cmsmanager_action');
             switch ($action) {
                 case 'rotate':
-                    $plain = newToken();
-                    Settings::set('hash', tokenHash($plain));
+                    $plain = Settings::rotateToken();
                     break;
                 case 'revoke':
                     Settings::set('hash', '');
