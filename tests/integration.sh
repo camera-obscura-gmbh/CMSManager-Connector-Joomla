@@ -5,13 +5,17 @@ version=$2
 output=$3
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 sandbox=$(mktemp -d "${TMPDIR:-/tmp}/cmsmanager-site.XXXXXX")
-server_pid=''
+server_pids=()
 cleanup() {
-  if [[ -n "$server_pid" ]]; then kill "$server_pid" 2>/dev/null || true; fi
+  for pid in "${server_pids[@]:-}"; do
+    if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi
+  done
+  for pid in "${server_pids[@]:-}"; do
+    if [[ -n "$pid" ]]; then wait "$pid" 2>/dev/null || true; fi
+  done
   rm -rf "$sandbox"
 }
 trap cleanup EXIT
-token=$(php -r 'echo rtrim(strtr(base64_encode(random_bytes(32)), "+/", "-_"), "=");')
 admin_password=$(php -r 'echo bin2hex(random_bytes(16)) . "aZ9!";')
   curl -fsSL --retry 2 "https://github.com/joomla/joomla-cms/releases/download/$version/Joomla_${version}-Stable-Full_Package.zip" -o "$sandbox/cms.zip"
   mkdir "$sandbox/joomla"
@@ -24,14 +28,20 @@ admin_password=$(php -r 'echo bin2hex(random_bytes(16)) . "aZ9!";')
     --db-name=cmsmanager --db-prefix=cms_
   if [[ -d installation ]]; then mv installation "$sandbox/finished-installation"; fi
   php cli/joomla.php extension:install --no-interaction --path="$(printf '%s' "$output"/cmsmanager-joomla-*.zip)"
-  php "$root/tests/joomla-setup.php" "$token"
+  php cli/joomla.php user:add --no-interaction --username=second-admin --name='Second Admin' \
+    --password="$admin_password" --email=second@example.test --usergroup='Super Users'
+  php cli/joomla.php user:add --no-interaction --username=delegated --name='Delegated Admin' \
+    --password="$admin_password" --email=delegated@example.test --usergroup=Manager
+  php "$root/tests/joomla-setup.php"
   route='/api/index.php/v1/cmsmanager/status'
   mkdir "$sandbox/update"
   cp "$output"/cmsmanager-joomla-*.zip "$sandbox/update/"
   sed 's@https://github.com/camera-obscura-gmbh/CMSManager-Connector-Joomla/releases/download/v[^/]*/@http://127.0.0.1:8099/__cmsmanager/@g' "$output/updates.xml" > "$sandbox/update/updates.xml"
   export CMSMANAGER_UPDATE_FIXTURE="$sandbox/update"
-php -S 127.0.0.1:8099 "$root/tests/serve.php" > "$sandbox/server.log" 2>&1 &
-server_pid=$!
+for port in 8099 8100; do
+  php -d "sys_temp_dir=$sandbox" -S "127.0.0.1:$port" "$root/tests/serve.php" > "$sandbox/server-$port.log" 2>&1 &
+  server_pids+=("$!")
+done
 url="http://127.0.0.1:8099$route"
 for attempt in {1..15}; do
   if curl -sS -H 'Accept: application/json' -o "$sandbox/failure.json" -w '%{http_code}' "$url" > "$sandbox/code" 2>/dev/null; then
@@ -39,20 +49,24 @@ for attempt in {1..15}; do
   fi
   sleep 1
 done
-if [[ $(cat "$sandbox/code") != 401 ]]; then
-  cat "$sandbox/server.log"
+if [[ $(cat "$sandbox/code") != 403 ]]; then
+  cat "$sandbox/server-8099.log"
   cat "$sandbox/failure.json"
   if [[ "$cms" == joomla ]]; then
     curl -sS -H 'Accept: application/vnd.api+json' "$url"
   fi
   exit 1
 fi
+jq -e '.code == "connector_disabled" and (has("system") | not)' "$sandbox/failure.json" >/dev/null
+CMS_ADMIN_PASSWORD="$admin_password" "$SCHEMA_PYTHON" "$root/tests/joomla-admin.py" "$sandbox/token"
+token=$(cat "$sandbox/token")
+[[ $(curl -sS -H 'Accept: application/json' -o "$sandbox/failure.json" -w '%{http_code}' "$url") == 401 ]]
 jq -e '.code == "invalid_token" and (has("system") | not)' "$sandbox/failure.json" >/dev/null
 
 good=$(curl -sS -H 'Accept: application/json' -H "Authorization: Bearer $token" \
   -D "$sandbox/headers" -o "$sandbox/status.json" -w '%{http_code}' "$url")
 if [[ "$good" != 200 ]]; then
-  cat "$sandbox/server.log"
+  cat "$sandbox/server-8099.log"
   cat "$sandbox/status.json"
   exit 1
 fi
