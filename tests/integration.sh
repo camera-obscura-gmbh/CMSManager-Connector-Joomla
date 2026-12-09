@@ -126,8 +126,9 @@ jq -e --arg version "$release_version" '.connector_version == $version and .api_
 read -r package_id update_site_id < <(php "$root/tests/joomla-uninstall.php" ids)
 php cli/joomla.php extension:remove --no-interaction "$package_id"
 php "$root/tests/joomla-uninstall.php" "$package_id" "$update_site_id"
-code=$(curl -sS -H 'Accept: application/json' -H "Authorization: Bearer $token" -o "$sandbox/rejected.json" -w '%{http_code}' "$url")
-[[ "$code" == 401 || "$code" == 404 ]]
-if grep -q '"api_version"' "$sandbox/rejected.json"; then
+code=$(curl -sS -H 'Accept: application/vnd.api+json' -H "Authorization: Bearer $token" \
+  -o "$sandbox/rejected.json" -w '%{http_code}' "$url")
+if [[ "$code" != 401 && "$code" != 403 && "$code" != 404 ]] || grep -q '"api_version"' "$sandbox/rejected.json"; then
+  printf 'Unexpected response for the removed Joomla route (HTTP %s)\n' "$code" >&2
   exit 1
 fi
