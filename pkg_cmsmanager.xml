@@ -2,7 +2,7 @@
 <extension type="package" method="upgrade">
     <name>CMSManager Connector</name>
     <packagename>cmsmanager</packagename>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <author>camera obscura</author>
     <authorUrl>https://camera-obscura.agency</authorUrl>
     <description>Installs the CMSManager administration component and the webservices plugin.</description>
