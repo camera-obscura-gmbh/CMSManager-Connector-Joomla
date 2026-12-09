@@ -9,6 +9,8 @@ Der Connector unterstützt Joomla 5.4 mit PHP ab 8.1 sowie Joomla 6.2 mit PHP ab
 
 Joomla muss HTTPS erkennen. Der Webserver muss den `Authorization`-Header an PHP weitergeben. Die native Webservices-Route prüft für diesen Endpunkt das eigene Bearer-Token. Joomla-Konten werden nur zur Administration des Connectors verwendet. Die Abfrage liest Joomla-Tabellen für installierte Erweiterungen und zwischengespeicherte Update-Angebote.
 
+Bei TLS-Terminierung am Reverse Proxy kann der Webserver HTTPS als serverseitiges Merkmal an PHP weitergeben. Alternativ aktiviere in Joomla „Hinter einem Load Balancer“. Der Proxy muss dann den vom Client gesendeten Header `X-Forwarded-Proto` ersetzen, genau ein Schema weitergeben und direkten Zugriff auf das Backend verhindern. Die Statusroute akzeptiert bei diesem Header ausschließlich `https` als HTTPS-Nachweis.
+
 Wenn Joomla für einen Eintrag kein Update-Angebot gespeichert hat, zeigt CMSManager den Update-Stand als unbekannt an. Aktualisiere bei Bedarf die Update-Daten in Joomlas eigener Update-Verwaltung und frage die Website danach in CMSManager erneut ab.
 
 Die Joomla-Komponente speichert Aktivierungsstatus, Token-Hash und letzten erfolgreichen Zugriff in der Tabelle `#__cmsmanager_connector`. Mit **Token ersetzen** oder **Token widerrufen** im Komponentenmenü kannst du den Zugang erneuern oder sperren. Nach dem Ersetzen trägst du das neue Token in CMSManager ein.
