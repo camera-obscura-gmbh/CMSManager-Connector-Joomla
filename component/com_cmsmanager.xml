@@ -2,7 +2,7 @@
 <extension type="component" method="upgrade">
     <name>CMSManager Connector</name>
     <element>com_cmsmanager</element>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <author>camera obscura</author>
     <authorUrl>https://camera-obscura.agency</authorUrl>
     <description>Read-only CMS inventory for CMSManager.</description>

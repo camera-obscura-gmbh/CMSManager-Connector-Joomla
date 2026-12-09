@@ -1,5 +1,12 @@
 # Änderungsprotokoll
 
+## 1.2.0
+
+- Wiederhergestellte Connector-Verwaltung mit der nativen Joomla-Komponentenregistrierung. Token können erzeugt, ersetzt und widerrufen werden.
+- HTTPS-Prüfung für direkte Verbindungen und für die vorhandene Joomla-Konfiguration hinter einem Reverse Proxy.
+- Getrennte Kontingente für gültige und ungültige Anfragen sowie begrenzte parallele Statusabfragen.
+- Veröffentlichung reproduzierbarer, geprüfter Pakete über den abgesicherten Release-Workflow. Die native Update-Funktion und API v1 bleiben kompatibel.
+
 ## 1.1.0
 
 - Eigenständige Entwicklung, Tests und Veröffentlichungen für den Joomla-Connector.

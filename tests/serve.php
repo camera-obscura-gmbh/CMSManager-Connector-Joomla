@@ -31,7 +31,11 @@ if (parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) === '/administrator/index.p
     return;
 }
 
-$_SERVER['HTTPS'] = 'on';
+if (($_SERVER['HTTP_X_CMSMANAGER_TEST_TRANSPORT'] ?? '') === 'plain') {
+    unset($_SERVER['HTTPS'], $_SERVER['REQUEST_SCHEME']);
+} else {
+    $_SERVER['HTTPS'] = 'on';
+}
 if (str_starts_with($_SERVER['REQUEST_URI'], '/api/index.php/')) {
     $_SERVER['SCRIPT_NAME'] = '/api/index.php';
     $_SERVER['PHP_SELF'] = '/api/index.php';
