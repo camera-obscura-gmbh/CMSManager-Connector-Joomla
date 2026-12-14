@@ -13,9 +13,9 @@ if (str_starts_with($_SERVER['REQUEST_URI'], '/__cmsmanager/')) {
         http_response_code(503);
         return;
     }
-    if ($name === 'updates.xml' || preg_match('/^cmsmanager-joomla-[0-9]+\.[0-9]+\.[0-9]+\.zip$/D', $name)) {
+    if (in_array($name, ['updates.xml', 'changelog.xml'], true) || preg_match('/^cmsmanager-joomla-[0-9]+\.[0-9]+\.[0-9]+\.zip$/D', $name)) {
         $path = getenv('CMSMANAGER_UPDATE_FIXTURE') . '/' . $name;
-        header('Content-Type: ' . ($name === 'updates.xml' ? 'application/xml' : 'application/zip'));
+        header('Content-Type: ' . (str_ends_with($name, '.xml') ? 'application/xml' : 'application/zip'));
         if (is_file($path)) {
             readfile($path);
             return;
