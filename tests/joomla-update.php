@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use Joomla\CMS\Changelog\Changelog;
 use Joomla\CMS\Factory;
 use Joomla\CMS\Updater\Updater;
 use Joomla\Console\Application;
@@ -43,8 +44,13 @@ $pdo->exec("UPDATE cms_update_sites SET location='http://127.0.0.1:8099/__cmsman
 check(!Updater::getInstance()->findUpdates($extension), 'The unavailable source produced a false update');
 $pdo->exec("UPDATE cms_update_sites SET location='http://127.0.0.1:8099/__cmsmanager/updates.xml',enabled=1 WHERE update_site_id=$siteId");
 check(Updater::getInstance()->findUpdates($extension), 'Joomla did not discover the package update');
-$update = $pdo->query("SELECT update_id,version FROM cms_updates WHERE extension_id=$extension")->fetch(PDO::FETCH_ASSOC);
+$update = $pdo->query("SELECT update_id,version,changelogurl FROM cms_updates WHERE extension_id=$extension")->fetch(PDO::FETCH_ASSOC);
 check(is_array($update) && $update['version'] === $version, 'Incorrect Joomla update candidate');
+check($update['changelogurl'] === 'http://127.0.0.1:8099/__cmsmanager/changelog.xml', 'Missing update changelog URL');
+$history = new Changelog();
+$history->setVersion($version);
+check($history->loadFromXml($update['changelogurl']) && !empty($history->get('change')->data),
+    'Joomla could not read the changes for the offered package');
 $model = $app->bootComponent('com_installer')->getMVCFactory()->createModel('Update', 'Administrator', ['ignore_request' => true]);
 $model->update([(int) $update['update_id']], Updater::STABILITY_STABLE);
 check((bool) $model->getState('result'), 'The native Joomla update failed');

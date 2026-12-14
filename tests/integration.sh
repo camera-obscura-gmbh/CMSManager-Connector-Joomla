@@ -37,7 +37,7 @@ admin_password=$(php -r 'echo bin2hex(random_bytes(16)) . "aZ9!";')
   php "$root/tests/joomla-setup.php"
   route='/api/index.php/v1/cmsmanager/status'
   mkdir "$sandbox/update"
-  cp "$output"/cmsmanager-joomla-*.zip "$sandbox/update/"
+  cp "$output/changelog.xml" "$output"/cmsmanager-joomla-*.zip "$sandbox/update/"
   sed 's@https://github.com/camera-obscura-gmbh/CMSManager-Connector-Joomla/releases/download/v[^/]*/@http://127.0.0.1:8099/__cmsmanager/@g' "$output/updates.xml" > "$sandbox/update/updates.xml"
   export CMSMANAGER_UPDATE_FIXTURE="$sandbox/update"
 for port in 8099 8100; do

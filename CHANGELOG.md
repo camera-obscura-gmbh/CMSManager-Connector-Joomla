@@ -1,5 +1,9 @@
 # Änderungsprotokoll
 
+## 1.2.1
+
+- Joomla zeigt das Änderungsprotokoll für angebotene Updates und installierte Connector-Pakete an.
+
 ## 1.2.0
 
 - Wiederhergestellte Connector-Verwaltung mit der nativen Joomla-Komponentenregistrierung. Token können erzeugt, ersetzt und widerrufen werden.

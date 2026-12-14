@@ -110,7 +110,7 @@ jobs:
           mv release-artifacts/connector-release-5.4.11 dist
           python3 scripts/release-metadata.py dist --verify-tag "$GITHUB_REF_NAME"
           gh release create "$GITHUB_REF_NAME" "dist/cmsmanager-joomla-${GITHUB_REF_NAME#v}.zip" \
-            "dist/updates.xml" dist/SHA256SUMS --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-from-tag
+            "dist/updates.xml" "dist/changelog.xml" dist/SHA256SUMS --verify-tag --draft --title "$GITHUB_REF_NAME" --notes-from-tag
 
   release-publish:
     needs: release-draft

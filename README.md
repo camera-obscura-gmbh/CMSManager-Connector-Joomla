@@ -17,7 +17,7 @@ Die Joomla-Komponente speichert Aktivierungsstatus, Token-Hash und letzten erfol
 
 ## Updates
 
-Installiere Version 1.2.0 bei einer Erstinstallation über die reguläre ZIP-Installation von Joomla. Wenn Version 1.1.0 bereits installiert ist, kannst du über die Joomla-Erweiterungsverwaltung auf 1.2.0 aktualisieren. Weitere Versionen erscheinen in der normalen Erweiterungsverwaltung. Bei regulären Updates bleiben die gespeicherten Einstellungen und das Token erhalten.
+Installiere Version 1.2.1 bei einer Erstinstallation über die reguläre ZIP-Installation von Joomla. Wenn Version 1.2.0 bereits installiert ist, kannst du über die Joomla-Erweiterungsverwaltung auf 1.2.1 aktualisieren. Joomla kann das Änderungsprotokoll der angebotenen Version und ab 1.2.1 auch der installierten Paketversion anzeigen. Die XML-Datei enthält die letzten fünf Versionen. Weitere Versionen erscheinen in der normalen Erweiterungsverwaltung. Bei regulären Updates bleiben die gespeicherten Einstellungen und das Token erhalten.
 
 Die Update-Dateien stammen aus dem öffentlichen GitHub-Repository dieses Connectors. Sie werden ohne CMSManager-Token abgerufen. Bei vorübergehenden Fehlern kannst du die Update-Prüfung später erneut starten.
 

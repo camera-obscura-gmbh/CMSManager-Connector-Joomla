@@ -8,12 +8,39 @@ import re
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+from xml.dom.minidom import Document
 import xml.etree.ElementTree as ET
 import zipfile
 
 
 REPOSITORY = "https://github.com/camera-obscura-gmbh/CMSManager-Connector-Joomla"
 FEED = "updates.xml"
+CHANGELOG = "changelog.xml"
+
+
+def build_changelog(version):
+    source = (Path(__file__).resolve().parents[1] / "CHANGELOG.md").read_text(encoding="utf-8")
+    doc = Document()
+    root = doc.appendChild(doc.createElement("changelogs"))
+    sections = re.split(r"^## ", source, flags=re.M)[1:6]
+    if not sections or sections[0].split()[:1] != [version]:
+        raise ValueError("The changelog must start with the packaged version")
+    for section in sections:
+        heading, _, body = section.partition("\n")
+        match = re.fullmatch(r"([0-9]+\.[0-9]+\.[0-9]+)(?: .*)?", heading)
+        items = re.findall(r"^- (.+)$", body, re.M)
+        if not match or not items:
+            raise ValueError(f"Invalid changelog section: {heading}")
+        entry = root.appendChild(doc.createElement("changelog"))
+        for key, value in (("element", "pkg_cmsmanager"), ("type", "package"), ("version", match[1])):
+            entry.appendChild(doc.createElement(key)).appendChild(doc.createTextNode(value))
+        changes = entry.appendChild(doc.createElement("change"))
+        for item in items:
+            changes.appendChild(doc.createElement("item")).appendChild(doc.createCDATASection(item))
+        note = entry.appendChild(doc.createElement("note"))
+        link = f'<a href="{REPOSITORY}/releases">Alle Releases auf GitHub</a>'
+        note.appendChild(doc.createElement("item")).appendChild(doc.createCDATASection(link))
+    return doc.toprettyxml(indent="  ", encoding="utf-8")
 
 
 def build_metadata(package, version, url, digest):
@@ -22,6 +49,8 @@ def build_metadata(package, version, url, digest):
         servers = [server.text for server in manifest.findall("updateservers/server")]
         if manifest.findtext("version") != version or servers != [f"{REPOSITORY}/releases/latest/download/{FEED}"]:
             raise ValueError("The Joomla package manifest and release metadata differ")
+        if manifest.findtext("changelogurl") != f"{REPOSITORY}/releases/latest/download/{CHANGELOG}":
+            raise ValueError("Unexpected Joomla changelog URL")
         for filename, xml in (("com_cmsmanager.zip", "com_cmsmanager.xml"),
                               ("plg_webservices_cmsmanager.zip", "cmsmanager.xml")):
             with zipfile.ZipFile(io.BytesIO(archive.read(filename))) as extension:
@@ -38,6 +67,7 @@ def build_metadata(package, version, url, digest):
         fields = {
             "name": "CMSManager Connector", "description": "Read-only CMS and extension inventory",
             "element": "pkg_cmsmanager", "type": "package", "version": version,
+            "changelogurl": f"{REPOSITORY}/releases/download/v{version}/{CHANGELOG}",
             "client": "site", "php_minimum": php, "sha256": digest,
         }
         for key, value in fields.items():
@@ -97,7 +127,8 @@ def verify_or_write(directory, tag, published):
     package = archive.read_bytes()
     digest = hashlib.sha256(package).hexdigest()
     metadata = build_metadata(package, version, url, digest)
-    files = {FEED: metadata, "SHA256SUMS": f"{digest}  {archive.name}\n".encode("ascii")}
+    files = {FEED: metadata, CHANGELOG: build_changelog(version),
+             "SHA256SUMS": f"{digest}  {archive.name}\n".encode("ascii")}
     for name, expected in files.items():
         path = directory / name
         if tag is None:
@@ -105,8 +136,9 @@ def verify_or_write(directory, tag, published):
         elif path.read_bytes() != expected:
             raise ValueError(f"{name} does not match the reviewed ZIP, version or release URL")
     if published:
-        versioned_feed = f"{REPOSITORY}/releases/download/{tag}/{FEED}"
-        verify_download(f"{REPOSITORY}/releases/latest/download/{FEED}", metadata, versioned_feed)
+        for name in (FEED, CHANGELOG):
+            versioned_feed = f"{REPOSITORY}/releases/download/{tag}/{name}"
+            verify_download(f"{REPOSITORY}/releases/latest/download/{name}", files[name], versioned_feed)
         verify_download(url, package, url)
 
 

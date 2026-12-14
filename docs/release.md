@@ -1,6 +1,6 @@
 # Build und Veröffentlichung
 
-Für den Build werden PHP, Python 3, ZIP und eine Shell benötigt. `sh scripts/build.sh dist` baut das Installationspaket und die Prüfsumme. Darauf basierend erzeugt das Skript `updates.xml`. Derselbe Commit muss unter denselben Build-Werkzeugen dieselben Dateien erzeugen.
+Für den Build werden PHP, Python 3, ZIP und eine Shell benötigt. `sh scripts/build.sh dist` baut das Installationspaket und die Prüfsumme. Darauf basierend erzeugt das Skript `updates.xml` und aus den fünf neuesten Abschnitten der `CHANGELOG.md` die Datei `changelog.xml`. Verwende Überschriften im Format `## X.Y.Z` und pro Änderung eine Zeile mit `- `. Derselbe Commit muss unter denselben Build-Werkzeugen dieselben Dateien erzeugen.
 
 1. Version in Quellcode, Paket-, Komponenten- und Pluginmanifest und Changelog abgleichen.
 2. Nach erfolgreicher Pflicht-CI für den zusammengeführten Commit auf `main` einen Tag `vX.Y.Z` genau auf diesen Commit setzen. Den Workflow **Connector CI** für diesen Tag mit **Prepare a checked release and wait for publication approval** starten.
